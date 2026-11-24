@@ -7,7 +7,7 @@ The operational behaviour and guardrails live in the skill at `.factory/skills/u
 
 `/update-agents` is now an MCP client. The consumer project no longer hosts a local `prompt-catalogue/`. The server launches locally over stdio. Configure it via one of:
 
-- `.agentsmd/mcp.json` at the consumer root: `{ "serverUrl": "bin/agentsmd-serve", "transport": "stdio" }` (the value is the path to the launch script or `agentsmd-server` binary)
+- `.agentsmd/mcp.json` at the consumer root: `{ "serverUrl": "bin/agentsmd-serve", "transport": "stdio" }` (the value is the path to the launch script or `agentsmd-server` binary; on Windows use `bin\agentsmd-serve.cmd`, which clients must run through `cmd /c`)
 - Environment variable `AGENTSMD_MCP_URL`
 - CLI argument: `/update-agents --mcp-url <url>`
 

@@ -4,4 +4,10 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
-exec python3 -m agentsmd.server --transport stdio "$@"
+# Windows (Git Bash) usually has no working `python3`; fall back to `python`.
+if command -v python3 >/dev/null 2>&1 && python3 -c "" >/dev/null 2>&1; then
+    PY=python3
+else
+    PY=python
+fi
+exec "$PY" -m agentsmd.server --transport stdio "$@"

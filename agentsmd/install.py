@@ -33,6 +33,9 @@ def _asset_root() -> Path | None:
 
 
 def _server_entry(command: str) -> dict:
+    # Windows MCP clients cannot spawn .cmd/.bat launchers directly; route via cmd.exe.
+    if command.lower().endswith((".cmd", ".bat")):
+        return {"type": "stdio", "command": "cmd", "args": ["/c", command], "connectTimeout": 30000}
     return {"type": "stdio", "command": command, "connectTimeout": 30000}
 
 
@@ -55,6 +58,22 @@ def _resolve_shell_rc(home_dir: Path, shell_env: str | None) -> Path:
     if shell_name == "bash":
         return home_dir / ".bashrc"
     return home_dir / ".zshrc"
+
+
+def _write_windows_env(server_command: str) -> None:
+    """Persist AGENTSMD_MCP_URL in the Windows user environment (HKCU, Environment key)."""
+    import winreg  # Windows only
+
+    with winreg.CreateKey(winreg.HKEY_CURRENT_USER, "Environment") as key:
+        winreg.SetValueEx(key, ENV_VAR_NAME, 0, winreg.REG_SZ, server_command)
+    try:  # tell running programs (Explorer, new terminals) to reload the environment
+        import ctypes
+
+        ctypes.windll.user32.SendMessageTimeoutW(
+            0xFFFF, 0x001A, 0, "Environment", 0x0002, 5000, ctypes.byref(ctypes.c_ulong())
+        )
+    except Exception:
+        pass
 
 
 def _write_env_var(rc_path: Path, server_command: str) -> None:
@@ -143,7 +162,14 @@ def main(tool: str, server_command: str, home: str | None, no_shell_env: bool) -
     for path in written:
         click.echo(f"  wrote {path}")
 
-    if not no_shell_env:
+    if not no_shell_env and sys.platform == "win32":
+        if home:
+            click.echo(f"  skipped user environment write (--home override); set {ENV_VAR_NAME} manually")
+        else:
+            _write_windows_env(server_command)
+            click.echo(f"  set user environment variable {ENV_VAR_NAME}")
+            click.echo(f"Open a new terminal to pick up {ENV_VAR_NAME}.")
+    elif not no_shell_env:
         rc_path = _resolve_shell_rc(home_dir, os.environ.get("SHELL"))
         _write_env_var(rc_path, server_command)
         click.echo(f"  wrote {rc_path} (export {ENV_VAR_NAME})")
