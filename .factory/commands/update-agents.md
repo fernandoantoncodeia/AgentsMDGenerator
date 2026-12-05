@@ -7,11 +7,11 @@ The operational behaviour and guardrails live in the skill at `.factory/skills/u
 
 `/update-agents` is now an MCP client. The consumer project no longer hosts a local `prompt-catalogue/`. The server launches locally over stdio. Configure it via one of:
 
-- `.agentsmd/mcp.json` at the consumer root: `{ "serverUrl": "bin/agentsmd-serve", "transport": "stdio" }` (the value is the path to the launch script or `agentsmd-server` binary; on Windows use `bin\agentsmd-serve.cmd`, which clients must run through `cmd /c`)
+- `.agentsmd/mcp.json` at the consumer root: `{ "serverUrl": "agentsmd-server", "transport": "stdio" }` (the value is the path to the launch script or `agentsmd-server` binary; on Windows use `bin\agentsmd-serve.cmd`, which clients must run through `cmd /c`)
 - Environment variable `AGENTSMD_MCP_URL`
 - CLI argument: `/update-agents --mcp-url <url>`
 
-Factory droids can also register the server in `.factory/mcp.json` (stdio, `command: bin/agentsmd-serve`) so the catalogue tools load automatically.
+Factory droids can also register the server in `.factory/mcp.json` (stdio, `command: agentsmd-server`) so the catalogue tools load automatically.
 
 The skill reads only curated category metadata and bodies from the MCP server. Catalogue management (add, curate, browse) is performed by operators in the AgentsMDGenerator master repo using the `agentsmd` CLI.
 

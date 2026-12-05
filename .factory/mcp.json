@@ -2,7 +2,7 @@
   "mcpServers": {
     "agentsmd": {
       "type": "stdio",
-      "command": "bin/agentsmd-serve",
+      "command": "agentsmd-server",
       "connectTimeout": 30000,
       "disabled": false
     }

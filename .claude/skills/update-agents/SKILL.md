@@ -24,7 +24,7 @@ Resolve the MCP server endpoint in this order:
 3. Consumer-root file `.agentsmd/mcp.json` with keys `serverUrl` and optional `transport` (`stdio` or `sse`).
 4. If none are present, refuse to run with `error: no MCP server configured; create .agentsmd/mcp.json or set AGENTSMD_MCP_URL`.
 
-If `transport` is omitted, infer from the URL: `http://` or `https://` → `sse`; otherwise `stdio`. For `stdio`, `serverUrl` is the absolute path to the `agentsmd-server` binary or launcher (`bin/agentsmd-serve`; `bin\agentsmd-serve.cmd` on Windows, run via `cmd /c`).
+If `transport` is omitted, infer from the URL: `http://` or `https://` → `sse`; otherwise `stdio`. For `stdio`, `serverUrl` is the absolute path to the `agentsmd-server` binary or launcher (`agentsmd-server`; `bin\agentsmd-serve.cmd` on Windows, run via `cmd /c`).
 
 ## 2. Mode detection
 
