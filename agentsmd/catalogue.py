@@ -77,6 +77,57 @@ def resolve_catalogue_dir() -> Path:
     )
 
 
+def resolve_catalogue_dir_fallback() -> Path | None:
+    """Resolve the catalogue directory, including consumer-filesystem fallback.
+
+    Same precedence as ``resolve_catalogue_dir()``, then walks up parent
+    directories looking for ``prompt-catalogue/``.  Returns ``None`` when
+    no catalogue is found anywhere on the filesystem.
+    """
+    candidates: list[Path] = []
+    if _ROOT_OVERRIDE is not None:
+        candidates.append(_ROOT_OVERRIDE)
+    env = os.environ.get("AGENTSMD_CATALOGUE_ROOT")
+    if env:
+        candidates.append(Path(env).expanduser())
+    # Current directory and parent walk
+    cwd = Path.cwd()
+    for _ in range(10):
+        candidate = cwd / "prompt-catalogue"
+        if (candidate / "curated").is_dir():
+            return candidate
+        parent = cwd.parent
+        if parent == cwd:
+            break
+        cwd = parent
+    return None
+
+
+def list_catalogues() -> list[Path]:
+    """Return every ``prompt-catalogue/`` ancestor on the filesystem."""
+    results: list[Path] = []
+    cwd = Path.cwd()
+    for _ in range(10):
+        candidate = cwd / "prompt-catalogue"
+        if (candidate / "curated").is_dir():
+            results.append(candidate)
+        parent = cwd.parent
+        if parent == cwd:
+            break
+        cwd = parent
+    # Also check parent walk
+    cwd = Path.cwd().parent
+    for _ in range(10):
+        candidate = cwd / "prompt-catalogue"
+        if (candidate / "curated").is_dir():
+            results.append(candidate)
+        parent = cwd.parent
+        if parent == cwd:
+            break
+        cwd = parent
+    return results
+
+
 def curated_dir() -> Path:
     return resolve_catalogue_dir() / "curated"
 

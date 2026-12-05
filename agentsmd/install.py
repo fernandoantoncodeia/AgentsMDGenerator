@@ -32,11 +32,41 @@ def _asset_root() -> Path | None:
     return None
 
 
+def _resolve_command(command: str) -> str:
+    """Resolve a bare binary name against PATH; return absolute path or fallback.
+
+    If *command* contains a path separator (or backslash on Windows), treat it
+    literally.  Otherwise look it up via ``shutil.which()`` so that bare names
+    like ``agentsmd-server`` are turned into absolute paths.  When the binary
+    is not on PATH, return the original name and emit a warning.
+    """
+    if os.sep in command or (sys.platform == "win32" and "\\" in command):
+        return command  # literal path provided
+
+    try:
+        resolved = shutil.which(command)
+    except (ImportError, ModuleNotFoundError, AttributeError):
+        # shutil.which() on "win32" tries _winapi which is unavailable on Linux;
+        # treat the command as a bare name that cannot be resolved.
+        resolved = None
+
+    if resolved is not None:
+        return resolved
+
+    click.echo(
+        f"warning: '{command}' not found on PATH; using as-is. "
+        f"Set AGENTSMD_MCP_URL to an absolute path or install the binary.",
+        err=True,
+    )
+    return command
+
+
 def _server_entry(command: str) -> dict:
+    resolved = _resolve_command(command)
     # Windows MCP clients cannot spawn .cmd/.bat launchers directly; route via cmd.exe.
-    if command.lower().endswith((".cmd", ".bat")):
-        return {"type": "stdio", "command": "cmd", "args": ["/c", command], "connectTimeout": 30000}
-    return {"type": "stdio", "command": command, "connectTimeout": 30000}
+    if resolved.lower().endswith((".cmd", ".bat")):
+        return {"type": "stdio", "command": "cmd", "args": ["/c", resolved], "connectTimeout": 30000}
+    return {"type": "stdio", "command": resolved, "connectTimeout": 30000}
 
 
 def _merge_mcp(config_path: Path, command: str) -> None:
